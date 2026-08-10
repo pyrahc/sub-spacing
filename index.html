@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sub Spacing">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Sub Spacing / Arc Delay</title>
+<style>
+body{margin:0;background:#f3f5f7;color:#111827;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:#111827;color:white;padding:16px}h1{font-size:20px;margin:0}.sub{font-size:12px;color:#cbd5e1}main{max-width:780px;margin:auto;padding:12px}.card{background:white;border:1px solid #d7dde6;border-radius:15px;padding:13px;margin-bottom:11px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:12px;color:#667085;display:block;margin-bottom:5px}input{width:100%;box-sizing:border-box;padding:12px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff2cc;font-size:18px}input:focus{outline:3px solid #bfdbfe}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#f8fafc;border:1px solid #d7dde6;border-radius:9px;padding:9px}.metric b{display:block;font-size:16px;margin-top:2px}.tablewrap{overflow:auto;border:1px solid #d7dde6;border-radius:9px}table{border-collapse:collapse;width:100%;min-width:650px;font-size:12px}th,td{padding:7px;border-bottom:1px solid #d7dde6;text-align:right}th{background:#eef2f7;text-align:center}td:first-child{text-align:center}svg{width:100%;background:#f8fafc;border:1px solid #d7dde6;border-radius:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{padding:12px;border:0;border-radius:10px;background:#111827;color:white;font-weight:700}button.blue{background:#2563eb}button.secondary{background:#e5e7eb;color:#111827}.note{font-size:12px;color:#667085}@media print{header,.actions,.note{display:none}body{background:#fff}}
+</style></head><body>
+<header><h1>Sub Spacing / Arc Delay</h1><div class="sub">Mobile version — yellow fields are the original spreadsheet inputs</div></header><main>
+<div class="card"><h2>Inputs</h2><div class="grid" id="inputs"></div><p class="note">These are the exact yellow input cells from the original spreadsheet. Box spacing is calculated, not entered.</p></div>
+<div class="card"><h2>Calculated values</h2><div class="metrics">
+<div class="metric"><label>Calculated box spacing</label><b id="spacing">—</b></div>
+<div class="metric"><label>Arc radius</label><b id="radius">—</b></div>
+<div class="metric"><label>Speed of sound</label><b id="sound">—</b></div>
+<div class="metric"><label>Centre-to-centre length</label><b id="length">—</b></div>
+</div></div>
+<div class="card"><h2>Delay table</h2><div class="tablewrap"><table><thead><tr><th>Box</th><th>Position</th><th>Centre gap</th><th>Virtual distance</th><th>Delay (ms)</th><th>Normalized (ms)</th></tr></thead><tbody id="body"></tbody></table></div></div>
+<div class="card"><div class="actions"><button class="blue" onclick="copyResults()">Copy results</button><button onclick="shareResults()">Share</button><button class="secondary" onclick="print()">Print / PDF</button><button class="secondary" onclick="resetForm()">Reset</button></div></div>
+</main>
+<script>
+const INPUTS=["C2", "C3", "C4", "C5", "C6", "D6", "C7"], DEFAULTS={"C2": 8, "C3": 1.34, "C4": 14, "C5": 65, "C6": 25, "D6": 63, "C7": 0}, LABELS={"C2": "Number of boxes", "C3": "Box width (m)", "C4": "Total line length (m) ", "C5": "Arc degrees (deg)", "C6": "Temperature \u2013 humidity (C \u2013 H%)", "D6": 25, "C7": "Edge margin each end (m)"};
+const box=document.getElementById("inputs");
+INPUTS.forEach(id=>{box.innerHTML+=`<div><label>${LABELS[id]}</label><input id="${id}" type="number" inputmode="decimal" step="any" value="${DEFAULTS[id]??""}"></div>`});
+function v(id){let x=parseFloat(document.getElementById(id).value);return Number.isFinite(x)?x:0}
+function f(x,d=3){return Number.isFinite(x)?x.toFixed(d):"—"}
+function calc(){
+ const C2=Math.floor(v("C2")), C3=v("C3"), C4=v("C4"), C5=v("C5"), C6=v("C6"), D6=v("D6"), C7=v("C7");
+ const G6=.606*C6+.0124*D6+331.3;
+ const C9=C2!==1?(C4-C2*C3)/(C2-1):0;
+ const D10=C4-C3;
+ const s=Math.sin(C5/2*Math.PI/180), C10=s?D10/(2*s):0;
+ document.getElementById("spacing").textContent=f(C9)+" m";
+ document.getElementById("radius").textContent=f(C10)+" m";
+ document.getElementById("sound").textContent=f(G6)+" m/s";
+ document.getElementById("length").textContent=f(D10)+" m";
+ let rows=[];
+ for(let i=1;i<=Math.max(0,Math.min(C2,200));i++){
+   let pos=-C4/2+C7+C3/2+(i-1)*(C3+C9);
+   let gap=i===1?null:pos-rows[i-2].pos;
+   let inside=C10*C10-pos*pos;
+   let virt=inside>=0?C10-Math.sqrt(inside):null;
+   let delay=virt===null?null:virt/G6*1000;
+   rows.push({i,pos,gap,virt,delay});
+ }
+ let vals=rows.slice(0,18).map(r=>r.delay).filter(Number.isFinite), min=vals.length?Math.min(...vals):0;
+ document.getElementById("body").innerHTML=rows.map(r=>`<tr><td>${r.i}</td><td>${f(r.pos)}</td><td>${r.gap==null?"":f(r.gap)}</td><td>${r.virt==null?"":f(r.virt)}</td><td>${r.delay==null?"":f(r.delay)}</td><td>${r.delay==null?"":f(r.delay-min)}</td></tr>`).join("");
+
+}
+INPUTS.forEach(id=>document.getElementById(id).addEventListener("input",calc));
+function summary(){calc();return "SUB SPACING / ARC DELAY\n"+INPUTS.map(id=>LABELS[id]+": "+document.getElementById(id).value).join("\n")+"\n\n"+Array.from(document.querySelectorAll("#body tr")).map(r=>Array.from(r.cells).map(c=>c.textContent).join("\t")).join("\n")}
+async function copyResults(){try{await navigator.clipboard.writeText(summary());alert("Results copied.")}catch(e){alert("Copy is unavailable in this browser.")}}
+async function shareResults(){let t=summary();if(navigator.share){try{await navigator.share({title:"Sub Spacing / Arc Delay",text:t})}catch(e){}}else{await copyResults()}}
+function resetForm(){if(confirm("Reset all inputs?")){INPUTS.forEach(id=>document.getElementById(id).value=DEFAULTS[id]??"");calc()}}
+calc();
+</script><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+}
+</script>
+</body></html>
