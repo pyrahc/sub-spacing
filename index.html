@@ -39,7 +39,7 @@ body{margin:0;background:#f3f5f7;color:#111827;font-family:-apple-system,BlinkMa
 <script>
 const INPUTS=["C2","C3","C4","C5","C6","D6","C7"], DEFAULTS={C2:8,C3:1.34,C4:14,C5:65,C6:25,D6:63,C7:0}, LABELS={C2:"Number of boxes",C3:"Box width (m)",C4:"Total line length (m)",C5:"Arc degrees (deg)",C6:"Temperature (°C)",D6:"Humidity (%)",C7:"Edge margin each end (m)"};
 const inputBox=document.getElementById("inputs");
-INPUTS.forEach(id=>{inputBox.innerHTML+=\`<div><label for="\${id}">\${LABELS[id]}</label><input id="\${id}" type="number" inputmode="decimal" step="any" value="\${DEFAULTS[id]}"></div>\`;});
+INPUTS.forEach(id=>{inputBox.innerHTML+=`<div><label for="${id}">${LABELS[id]}</label><input id="${id}" type="number" inputmode="decimal" step="any" value="${DEFAULTS[id]}"></div>`;});
 function v(id){const x=parseFloat(document.getElementById(id).value);return Number.isFinite(x)?x:0}
 function f(x,d=3){return Number.isFinite(x)?x.toFixed(d):"—"}
 function calcObject(){
@@ -48,7 +48,7 @@ function calcObject(){
  document.getElementById("spacing").textContent=f(spacing)+" m";document.getElementById("radius").textContent=f(radius)+" m";document.getElementById("sound").textContent=f(speed)+" m/s";document.getElementById("length").textContent=f(length)+" m";
  const rows=[];for(let i=1;i<=Math.max(0,Math.min(C2,200));i++){const pos=-C4/2+C7+C3/2+(i-1)*(C3+spacing),gap=i===1?null:pos-rows[i-2].pos,inside=radius*radius-pos*pos,virt=inside>=0?radius-Math.sqrt(inside):null,delay=virt===null?null:virt/speed*1000;rows.push({i,pos,gap,virt,delay});}
  const min=Math.min(0,...rows.map(r=>r.delay).filter(Number.isFinite));
- document.getElementById("body").innerHTML=rows.map(r=>\`<tr><td>\${r.i}</td><td>\${f(r.pos)}</td><td>\${r.gap==null?"":f(r.gap)}</td><td>\${r.virt==null?"":f(r.virt)}</td><td>\${r.delay==null?"":f(r.delay)}</td><td>\${r.delay==null?"":f(r.delay-min)}</td></tr>\`).join("");
+ document.getElementById("body").innerHTML=rows.map(r=>`<tr><td>${r.i}</td><td>${f(r.pos)}</td><td>${r.gap==null?"":f(r.gap)}</td><td>${r.virt==null?"":f(r.virt)}</td><td>${r.delay==null?"":f(r.delay)}</td><td>${r.delay==null?"":f(r.delay-min)}</td></tr>`).join("");
 }
 INPUTS.forEach(id=>document.getElementById(id).addEventListener("input",calcObject));
 function calculateEmpiricalSubArc({width,dispersionDeg,positions,speedOfSound=343,minimumDelayMs=.3}){
@@ -66,7 +66,7 @@ function evenPositions(count,width){if(count===1)return[0];return Array.from({le
 function renderSubRows(){
  const count=Math.max(1,Math.min(100,Math.floor(v("subCount"))||1)),width=v("subWidth");
  if(!customPositions||customPositions.length!==count)customPositions=evenPositions(count,width);
- document.getElementById("subBody").innerHTML=customPositions.map((p,i)=>\`<tr><td>\${i+1}</td><td><input aria-label="Cabinet \${i+1} Y position" data-pos="\${i}" type="number" step="any" value="\${p}" style="width:105px;padding:6px;font-size:14px"></td><td id="norm\${i}">—</td><td id="weight\${i}">—</td><td id="delay\${i}">—</td></tr>\`).join("");
+ document.getElementById("subBody").innerHTML=customPositions.map((p,i)=>`<tr><td>${i+1}</td><td><input aria-label="Cabinet ${i+1} Y position" data-pos="${i}" type="number" step="any" value="${p}" style="width:105px;padding:6px;font-size:14px"></td><td id="norm${i}">—</td><td id="weight${i}">—</td><td id="delay${i}">—</td></tr>`).join("");
  document.querySelectorAll("[data-pos]").forEach(el=>el.addEventListener("input",e=>{customPositions[Number(e.target.dataset.pos)]=Number(e.target.value);calcSub()}));
  calcSub();
 }
@@ -80,12 +80,12 @@ function calcSub(){
 }
 ["subCount","subWidth","subAngle","subSpeed","subMinDelay"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{if(id==="subCount"||id==="subWidth")customPositions=null;renderSubRows();}));
 document.getElementById("resetPositions").addEventListener("click",()=>{customPositions=evenPositions(Math.max(1,Math.min(100,Math.floor(v("subCount"))||1)),v("subWidth"));renderSubRows();});
-function subSummary(){calcSub();return "EMPIRICAL SUB ARC (experimental reconstruction)\\nWidth: "+v("subWidth")+" m\\nSubs: "+v("subCount")+"\\nDispersion: "+v("subAngle")+" deg\\nSpeed: "+v("subSpeed")+" m/s\\nMinimum delay: "+v("subMinDelay")+" ms\\n\\n"+Array.from(document.querySelectorAll("#subBody tr")).map(r=>Array.from(r.cells).map(c=>c.querySelector("input")?.value??c.textContent).join("\\t")).join("\\n");}
+function subSummary(){calcSub();return "EMPIRICAL SUB ARC (experimental reconstruction)\nWidth: "+v("subWidth")+" m\nSubs: "+v("subCount")+"\nDispersion: "+v("subAngle")+" deg\nSpeed: "+v("subSpeed")+" m/s\nMinimum delay: "+v("subMinDelay")+" ms\n\n"+Array.from(document.querySelectorAll("#subBody tr")).map(r=>Array.from(r.cells).map(c=>c.querySelector("input")?.value??c.textContent).join("\t")).join("\n");}
 document.getElementById("copySub").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(subSummary());alert("Sub results copied.")}catch(e){alert("Copy is unavailable in this browser.")}});
 document.getElementById("copyObject").addEventListener("click",async()=>{const subMode=!document.getElementById("subMode").classList.contains("hidden");const text=subMode?subSummary():objectSummary();try{await navigator.clipboard.writeText(text);alert("Results copied.")}catch(e){alert("Copy is unavailable in this browser.")}});
 async function shareObject(){const subMode=!document.getElementById("subMode").classList.contains("hidden"),text=subMode?subSummary():objectSummary();if(navigator.share){try{await navigator.share({title:"Sub Spacing / Arc Delay",text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert("Results copied.")}catch(e){alert("Share and copy are unavailable.")}}}
 document.getElementById("shareObject").addEventListener("click",shareObject);
-function objectSummary(){calcObject();return "OBJECT SPACING\\n"+INPUTS.map(id=>LABELS[id]+": "+document.getElementById(id).value).join("\\n")+"\\n\\n"+Array.from(document.querySelectorAll("#body tr")).map(r=>Array.from(r.cells).map(c=>c.textContent).join("\\t")).join("\\n")}
+function objectSummary(){calcObject();return "OBJECT SPACING\n"+INPUTS.map(id=>LABELS[id]+": "+document.getElementById(id).value).join("\n")+"\n\n"+Array.from(document.querySelectorAll("#body tr")).map(r=>Array.from(r.cells).map(c=>c.textContent).join("\t")).join("\n")}
 function resetObject(){if(confirm("Reset all object-spacing inputs?")){INPUTS.forEach(id=>document.getElementById(id).value=DEFAULTS[id]);calcObject()}}
 document.getElementById("resetObject").addEventListener("click",resetObject);
 function setMode(mode){const sub=mode==="sub";document.getElementById("objectMode").classList.toggle("hidden",sub);document.getElementById("subMode").classList.toggle("hidden",!sub);document.getElementById("modeObject").classList.toggle("active",!sub);document.getElementById("modeSub").classList.toggle("active",sub);}
