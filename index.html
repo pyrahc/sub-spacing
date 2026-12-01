@@ -6,10 +6,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Sub Spacing / Arc Delay</title>
 <style>
-body{margin:0;background:#f3f5f7;color:#111827;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:#111827;color:white;padding:16px}h1{font-size:20px;margin:0}.sub{font-size:12px;color:#cbd5e1}main{max-width:780px;margin:auto;padding:12px}.card{background:white;border:1px solid #d7dde6;border-radius:15px;padding:13px;margin-bottom:11px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:12px;color:#667085;display:block;margin-bottom:5px}input{width:100%;box-sizing:border-box;padding:12px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff2cc;font-size:18px}input:focus{outline:3px solid #bfdbfe}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#f8fafc;border:1px solid #d7dde6;border-radius:9px;padding:9px}.metric b{display:block;font-size:16px;margin-top:2px}.tablewrap{overflow:auto;border:1px solid #d7dde6;border-radius:9px}table{border-collapse:collapse;width:100%;min-width:650px;font-size:12px}th,td{padding:7px;border-bottom:1px solid #d7dde6;text-align:right}th{background:#eef2f7;text-align:center}td:first-child{text-align:center}svg{width:100%;background:#f8fafc;border:1px solid #d7dde6;border-radius:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{padding:12px;border:0;border-radius:10px;background:#111827;color:white;font-weight:700}button.blue{background:#2563eb}button.secondary{background:#e5e7eb;color:#111827}.note{font-size:12px;color:#667085}@media print{header,.actions,.note{display:none}body{background:#fff}}
+body{margin:0;background:#f3f5f7;color:#111827;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:#111827;color:white;padding:16px}h1{font-size:20px;margin:0}.sub{font-size:12px;color:#cbd5e1}main{max-width:780px;margin:auto;padding:12px}.card{background:white;border:1px solid #d7dde6;border-radius:15px;padding:13px;margin-bottom:11px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:12px;color:#667085;display:block;margin-bottom:5px}input,select{width:100%;box-sizing:border-box;padding:12px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff2cc;font-size:18px}input:focus,select:focus{outline:3px solid #bfdbfe}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#f8fafc;border:1px solid #d7dde6;border-radius:9px;padding:9px}.metric b{display:block;font-size:16px;margin-top:2px}.tablewrap{overflow:auto;border:1px solid #d7dde6;border-radius:9px}table{border-collapse:collapse;width:100%;min-width:520px;font-size:12px}th,td{padding:8px;border-bottom:1px solid #d7dde6;text-align:right}th{background:#eef2f7;text-align:center}td:first-child{text-align:center}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{padding:12px;border:0;border-radius:10px;background:#111827;color:white;font-weight:700}button.blue{background:#2563eb}button.secondary{background:#e5e7eb;color:#111827}.note{font-size:12px;color:#667085;line-height:1.45}.warn{background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:9px;font-size:12px;color:#9a3412}.modebar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.modebar button{flex:1;min-width:120px}.modebar button.active{background:#2563eb}.hidden{display:none}@media print{header,.actions,.note,.modebar{display:none}body{background:#fff}}
 </style></head><body>
-<header><h1>Sub Spacing / Arc Delay</h1><div class="sub">Mobile version — yellow fields are the original spreadsheet inputs</div></header><main>
-<div class="card"><h2>Inputs</h2><div class="grid" id="inputs"></div><p class="note">These are the exact yellow input cells from the original spreadsheet. Box spacing is calculated, not entered.</p></div>
+<header><h1>Sub Spacing / Arc Delay</h1><div class="sub">Object spacing and subwoofer arc delay calculator</div></header><main>
+<div class="card"><h2>Calculation mode</h2><div class="modebar"><button id="modeObject" class="active" type="button">Object spacing</button><button id="modeSub" type="button">Empirical sub arc</button></div></div>
+<section id="objectMode">
+<div class="card"><h2>Object spacing inputs</h2><div class="grid" id="inputs"></div><p class="note">Original object-spacing calculation. Yellow fields are the spreadsheet inputs.</p></div>
 <div class="card"><h2>Calculated values</h2><div class="metrics">
 <div class="metric"><label>Calculated box spacing</label><b id="spacing">—</b></div>
 <div class="metric"><label>Arc radius</label><b id="radius">—</b></div>
@@ -17,46 +19,78 @@ body{margin:0;background:#f3f5f7;color:#111827;font-family:-apple-system,BlinkMa
 <div class="metric"><label>Centre-to-centre length</label><b id="length">—</b></div>
 </div></div>
 <div class="card"><h2>Delay table</h2><div class="tablewrap"><table><thead><tr><th>Box</th><th>Position</th><th>Centre gap</th><th>Virtual distance</th><th>Delay (ms)</th><th>Normalized (ms)</th></tr></thead><tbody id="body"></tbody></table></div></div>
-<div class="card"><div class="actions"><button class="blue" onclick="copyResults()">Copy results</button><button onclick="shareResults()">Share</button><button class="secondary" onclick="print()">Print / PDF</button><button class="secondary" onclick="resetForm()">Reset</button></div></div>
+</section>
+<section id="subMode" class="hidden">
+<div class="card"><h2>Empirical sub arc inputs</h2><div class="grid">
+<div><label for="subCount">Number of subs</label><input id="subCount" type="number" min="1" max="100" step="1" value="10"></div>
+<div><label for="subWidth">Total array width (m)</label><input id="subWidth" type="number" min="0.01" step="any" value="19"></div>
+<div><label for="subAngle">Nominal dispersion (°)</label><select id="subAngle"><option>30</option><option>40</option><option selected>50</option><option>60</option><option>70</option></select></div>
+<div><label for="subSpeed">Speed of sound (m/s)</label><input id="subSpeed" type="number" min="1" step="any" value="343"></div>
+<div><label for="subMinDelay">Minimum delay (ms)</label><input id="subMinDelay" type="number" step="0.1" value="0.3"></div>
+</div><p class="note">Positions are generated evenly across the specified total width. You can edit individual positions in the table below.</p></div>
+<div class="card"><h2>Cabinet positions and delays</h2><div class="tablewrap"><table><thead><tr><th>Cabinet</th><th>Position Y (m)</th><th>Normalised position</th><th>Weighting</th><th>Delay (ms)</th></tr></thead><tbody id="subBody"></tbody></table></div><div class="actions" style="margin-top:10px"><button class="blue" id="resetPositions" type="button">Reset to even spacing</button><button class="secondary" id="copySub" type="button">Copy sub results</button></div></div>
+<div class="card"><h2>Model details</h2><div class="metrics">
+<div class="metric"><label>Additional edge delay</label><b id="edgeDelay">—</b></div>
+<div class="metric"><label>Total edge delay</label><b id="totalEdgeDelay">—</b></div>
+</div><p class="note">Empirical d&amp;b-style symmetric sub-array model. Formula is a reconstruction fitted to measured ArrayCalc examples, not an official or validated d&amp;b formula.</p><div class="warn">Use as an experimental planning aid only. It has been fitted to regular, symmetrical examples. Irregular/asymmetrical layouts may be recalculated differently by ArrayCalc. Confirm all delays and coverage with the manufacturer's prediction software before deployment.</div></div>
+</section>
+<div class="card"><div class="actions"><button class="blue" id="copyObject" type="button">Copy results</button><button id="shareObject" type="button">Share</button><button class="secondary" onclick="print()">Print / PDF</button><button class="secondary" id="resetObject" type="button">Reset object inputs</button></div></div>
 </main>
 <script>
-const INPUTS=["C2", "C3", "C4", "C5", "C6", "D6", "C7"], DEFAULTS={"C2": 8, "C3": 1.34, "C4": 14, "C5": 65, "C6": 25, "D6": 63, "C7": 0}, LABELS={"C2": "Number of boxes", "C3": "Box width (m)", "C4": "Total line length (m) ", "C5": "Arc degrees (deg)", "C6": "Temperature \u2013 humidity (C \u2013 H%)", "D6": 25, "C7": "Edge margin each end (m)"};
-const box=document.getElementById("inputs");
-INPUTS.forEach(id=>{box.innerHTML+=`<div><label>${LABELS[id]}</label><input id="${id}" type="number" inputmode="decimal" step="any" value="${DEFAULTS[id]??""}"></div>`});
-function v(id){let x=parseFloat(document.getElementById(id).value);return Number.isFinite(x)?x:0}
+const INPUTS=["C2","C3","C4","C5","C6","D6","C7"], DEFAULTS={C2:8,C3:1.34,C4:14,C5:65,C6:25,D6:63,C7:0}, LABELS={C2:"Number of boxes",C3:"Box width (m)",C4:"Total line length (m)",C5:"Arc degrees (deg)",C6:"Temperature (°C)",D6:"Humidity (%)",C7:"Edge margin each end (m)"};
+const inputBox=document.getElementById("inputs");
+INPUTS.forEach(id=>{inputBox.innerHTML+=`<div><label for="${id}">${LABELS[id]}</label><input id="${id}" type="number" inputmode="decimal" step="any" value="${DEFAULTS[id]}"></div>`;});
+function v(id){const x=parseFloat(document.getElementById(id).value);return Number.isFinite(x)?x:0}
 function f(x,d=3){return Number.isFinite(x)?x.toFixed(d):"—"}
-function calc(){
- const C2=Math.floor(v("C2")), C3=v("C3"), C4=v("C4"), C5=v("C5"), C6=v("C6"), D6=v("D6"), C7=v("C7");
- const G6=.606*C6+.0124*D6+331.3;
- const C9=C2!==1?(C4-C2*C3)/(C2-1):0;
- const D10=C4-C3;
- const s=Math.sin(C5/2*Math.PI/180), C10=s?D10/(2*s):0;
- document.getElementById("spacing").textContent=f(C9)+" m";
- document.getElementById("radius").textContent=f(C10)+" m";
- document.getElementById("sound").textContent=f(G6)+" m/s";
- document.getElementById("length").textContent=f(D10)+" m";
- let rows=[];
- for(let i=1;i<=Math.max(0,Math.min(C2,200));i++){
-   let pos=-C4/2+C7+C3/2+(i-1)*(C3+C9);
-   let gap=i===1?null:pos-rows[i-2].pos;
-   let inside=C10*C10-pos*pos;
-   let virt=inside>=0?C10-Math.sqrt(inside):null;
-   let delay=virt===null?null:virt/G6*1000;
-   rows.push({i,pos,gap,virt,delay});
- }
- let vals=rows.slice(0,18).map(r=>r.delay).filter(Number.isFinite), min=vals.length?Math.min(...vals):0;
+function calcObject(){
+ const C2=Math.floor(v("C2")),C3=v("C3"),C4=v("C4"),C5=v("C5"),C6=v("C6"),D6=v("D6"),C7=v("C7");
+ const speed=.606*C6+.0124*D6+331.3, spacing=C2!==1?(C4-C2*C3)/(C2-1):0, length=C4-C3, s=Math.sin(C5/2*Math.PI/180), radius=s?length/(2*s):0;
+ document.getElementById("spacing").textContent=f(spacing)+" m";document.getElementById("radius").textContent=f(radius)+" m";document.getElementById("sound").textContent=f(speed)+" m/s";document.getElementById("length").textContent=f(length)+" m";
+ const rows=[];for(let i=1;i<=Math.max(0,Math.min(C2,200));i++){const pos=-C4/2+C7+C3/2+(i-1)*(C3+spacing),gap=i===1?null:pos-rows[i-2].pos,inside=radius*radius-pos*pos,virt=inside>=0?radius-Math.sqrt(inside):null,delay=virt===null?null:virt/speed*1000;rows.push({i,pos,gap,virt,delay});}
+ const vals=rows.slice(0,18).map(r=>r.delay).filter(Number.isFinite),min=vals.length?Math.min(...vals):0;
  document.getElementById("body").innerHTML=rows.map(r=>`<tr><td>${r.i}</td><td>${f(r.pos)}</td><td>${r.gap==null?"":f(r.gap)}</td><td>${r.virt==null?"":f(r.virt)}</td><td>${r.delay==null?"":f(r.delay)}</td><td>${r.delay==null?"":f(r.delay-min)}</td></tr>`).join("");
-
 }
-INPUTS.forEach(id=>document.getElementById(id).addEventListener("input",calc));
-function summary(){calc();return "SUB SPACING / ARC DELAY\n"+INPUTS.map(id=>LABELS[id]+": "+document.getElementById(id).value).join("\n")+"\n\n"+Array.from(document.querySelectorAll("#body tr")).map(r=>Array.from(r.cells).map(c=>c.textContent).join("\t")).join("\n")}
-async function copyResults(){try{await navigator.clipboard.writeText(summary());alert("Results copied.")}catch(e){alert("Copy is unavailable in this browser.")}}
-async function shareResults(){let t=summary();if(navigator.share){try{await navigator.share({title:"Sub Spacing / Arc Delay",text:t})}catch(e){}}else{await copyResults()}}
-function resetForm(){if(confirm("Reset all inputs?")){INPUTS.forEach(id=>document.getElementById(id).value=DEFAULTS[id]??"");calc()}}
-calc();
-</script><script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+INPUTS.forEach(id=>document.getElementById(id).addEventListener("input",calcObject));
+function calculateEmpiricalSubArc({width,dispersionDeg,positions,speedOfSound=343,minimumDelayMs=.3}){
+ if(!Number.isFinite(width)||width<=0||!Number.isFinite(dispersionDeg)||!Number.isFinite(speedOfSound)||speedOfSound<=0||!Number.isFinite(minimumDelayMs))throw new Error("Enter valid width, dispersion, speed and minimum delay values.");
+ const theta=dispersionDeg*Math.PI/180;
+ const maxAdditionalDelayMs=(1000*width/(4*speedOfSound))*Math.sin(theta/2)*Math.cos(theta/4)**2;
+ return positions.map((position,index)=>{
+  if(!Number.isFinite(position)||Math.abs(position)>width/2)return{index,position,delayMs:null,valid:false};
+  const x=2*Math.abs(position)/width,weight=1-Math.sqrt(Math.max(0,1-x*x));
+  return{index,position,normalizedPosition:x,weighting:weight,delayMs:minimumDelayMs+maxAdditionalDelayMs*weight,valid:true};
+ });
 }
+let customPositions=null;
+function evenPositions(count,width){if(count===1)return[0];return Array.from({length:count},(_,i)=>-width/2+i*width/(count-1));}
+function renderSubRows(){
+ const count=Math.max(1,Math.min(100,Math.floor(v("subCount"))||1)),width=v("subWidth");
+ if(!customPositions||customPositions.length!==count)customPositions=evenPositions(count,width);
+ document.getElementById("subBody").innerHTML=customPositions.map((p,i)=>`<tr><td>${i+1}</td><td><input aria-label="Cabinet ${i+1} Y position" data-pos="${i}" type="number" step="any" value="${p}" style="width:105px;padding:6px;font-size:14px"></td><td id="norm${i}">—</td><td id="weight${i}">—</td><td id="delay${i}">—</td></tr>`).join("");
+ document.querySelectorAll("[data-pos]").forEach(el=>el.addEventListener("input",e=>{customPositions[Number(e.target.dataset.pos)]=Number(e.target.value);calcSub()}));
+ calcSub();
+}
+function calcSub(){
+ const width=v("subWidth"),angle=v("subAngle"),speed=v("subSpeed"),minDelay=v("subMinDelay");
+ const result=calculateEmpiricalSubArc({width,dispersionDeg:angle,positions:customPositions||[],speedOfSound:speed,minimumDelayMs:minDelay});
+ const edge=calculateEmpiricalSubArc({width,dispersionDeg:angle,positions:[width/2],speedOfSound:speed,minimumDelayMs:minDelay})[0];
+ document.getElementById("edgeDelay").textContent=edge.valid?f(edge.delayMs-minDelay)+" ms":"—";
+ document.getElementById("totalEdgeDelay").textContent=edge.valid?f(edge.delayMs)+" ms":"—";
+ result.forEach((r,i)=>{const set=(id,val)=>{const el=document.getElementById(id+i);if(el)el.textContent=val};set("norm",r.valid?f(r.normalizedPosition):"Out of range");set("weight",r.valid?f(r.weighting):"—");set("delay",r.valid?f(r.delayMs):"—");});
+}
+["subCount","subWidth","subAngle","subSpeed","subMinDelay"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{if(id==="subCount"||id==="subWidth")customPositions=null;renderSubRows();}));
+document.getElementById("resetPositions").addEventListener("click",()=>{customPositions=evenPositions(Math.max(1,Math.min(100,Math.floor(v("subCount"))||1)),v("subWidth"));renderSubRows();});
+function subSummary(){calcSub();return "EMPIRICAL SUB ARC (experimental reconstruction)\nWidth: "+v("subWidth")+" m\nSubs: "+v("subCount")+"\nDispersion: "+v("subAngle")+" deg\nSpeed: "+v("subSpeed")+" m/s\nMinimum delay: "+v("subMinDelay")+" ms\n\n"+Array.from(document.querySelectorAll("#subBody tr")).map(r=>Array.from(r.cells).map(c=>c.querySelector("input")?.value??c.textContent).join("\t")).join("\n");}
+document.getElementById("copySub").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(subSummary());alert("Sub results copied.")}catch(e){alert("Copy is unavailable in this browser.")}});
+document.getElementById("copyObject").addEventListener("click",async()=>{const subMode=!document.getElementById("subMode").classList.contains("hidden");const text=subMode?subSummary():objectSummary();try{await navigator.clipboard.writeText(text);alert("Results copied.")}catch(e){alert("Copy is unavailable in this browser.")}});
+async function shareObject(){const subMode=!document.getElementById("subMode").classList.contains("hidden"),text=subMode?subSummary():objectSummary();if(navigator.share){try{await navigator.share({title:"Sub Spacing / Arc Delay",text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert("Results copied.")}catch(e){alert("Share and copy are unavailable.")}}}
+document.getElementById("shareObject").addEventListener("click",shareObject);
+function objectSummary(){calcObject();return "OBJECT SPACING\n"+INPUTS.map(id=>LABELS[id]+": "+document.getElementById(id).value).join("\n")+"\n\n"+Array.from(document.querySelectorAll("#body tr")).map(r=>Array.from(r.cells).map(c=>c.textContent).join("\t")).join("\n")}
+function resetObject(){if(confirm("Reset all object-spacing inputs?")){INPUTS.forEach(id=>document.getElementById(id).value=DEFAULTS[id]);calcObject()}}
+document.getElementById("resetObject").addEventListener("click",resetObject);
+function setMode(mode){const sub=mode==="sub";document.getElementById("objectMode").classList.toggle("hidden",sub);document.getElementById("subMode").classList.toggle("hidden",!sub);document.getElementById("modeObject").classList.toggle("active",!sub);document.getElementById("modeSub").classList.toggle("active",sub);}
+document.getElementById("modeObject").addEventListener("click",()=>setMode("object"));document.getElementById("modeSub").addEventListener("click",()=>setMode("sub"));
+calcObject();renderSubRows();
 </script>
+<script>if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));}</script>
 </body></html>
