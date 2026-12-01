@@ -47,7 +47,7 @@ function calcObject(){
  const speed=.606*C6+.0124*D6+331.3, spacing=C2!==1?(C4-C2*C3)/(C2-1):0, length=C4-C3, s=Math.sin(C5/2*Math.PI/180), radius=s?length/(2*s):0;
  document.getElementById("spacing").textContent=f(spacing)+" m";document.getElementById("radius").textContent=f(radius)+" m";document.getElementById("sound").textContent=f(speed)+" m/s";document.getElementById("length").textContent=f(length)+" m";
  const rows=[];for(let i=1;i<=Math.max(0,Math.min(C2,200));i++){const pos=-C4/2+C7+C3/2+(i-1)*(C3+spacing),gap=i===1?null:pos-rows[i-2].pos,inside=radius*radius-pos*pos,virt=inside>=0?radius-Math.sqrt(inside):null,delay=virt===null?null:virt/speed*1000;rows.push({i,pos,gap,virt,delay});}
- const min=Math.min(0,...rows.map(r=>r.delay).filter(Number.isFinite));
+ const vals=rows.slice(0,18).map(r=>r.delay).filter(Number.isFinite),min=vals.length?Math.min(...vals):0;
  document.getElementById("body").innerHTML=rows.map(r=>`<tr><td>${r.i}</td><td>${f(r.pos)}</td><td>${r.gap==null?"":f(r.gap)}</td><td>${r.virt==null?"":f(r.virt)}</td><td>${r.delay==null?"":f(r.delay)}</td><td>${r.delay==null?"":f(r.delay-min)}</td></tr>`).join("");
 }
 INPUTS.forEach(id=>document.getElementById(id).addEventListener("input",calcObject));
